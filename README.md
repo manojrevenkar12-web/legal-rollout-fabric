@@ -22,19 +22,19 @@ This repository builds those pieces and measures which of them matter:
   - a FastAPI service to launch and track runs and browse evals and datasets;
   - a Next.js dashboard with the results, a replica-occupancy view and an episode browser.
 
-## Results (dev)
+## Results (held-out)
 
-These are the dev seeds, used to build and tune; the held-out run has not happened yet. Every design ran on seeds 11, 12, 13 with the same cluster: 8 inference replicas of 4 GPUs with 16 decode slots each, a 32-GPU trainer, 8 hours of wall clock, the same task stream, the same replica and trainer failures and the same keyed luck. Numbers are means over the seeds.
+The held-out seeds were run once, after the claims and the dev results were locked. Every design ran on seeds 73, 74, 75 with the same cluster: 8 inference replicas of 4 GPUs with 16 decode slots each, a 32-GPU trainer, 8 hours of wall clock, the same task stream, the same replica and trainer failures and the same keyed luck. Numbers are means over the seeds.
 
 | Design | Steps per hour | Slot utilisation | Trainer busy | Final eval pass | Time to 72% | Mean / max lag | Prefill tokens | Tokens lost to failures | Cold sandbox starts |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Synchronous RL | 6.4 | 14% | 12% | 32% | 0 of 3 seeds | 0.00 / 0 | 47M | 0.06M | 8,309 |
-| Async, drain to update | 17.0 | 41% | 34% | 61% | 1 of 3 seeds | 1.52 / 6 | 75M | 0.45M | 22,222 |
-| Fabric, drain to update | 17.4 | 43% | 34% | 66% | 1 of 3 seeds | 1.47 / 4 | 59M | 0.15M | 40 |
-| Fabric, no staleness bound | 28.6 | 93% | 58% | 81% | 5.33 h | 1.42 / 9 | 92M | 0.08M | 40 |
-| Fabric, least-loaded routing | 27.1 | 94% | 55% | 80% | 5.5 h | 1.28 / 4 | 192M | 0.07M | 40 |
-| Fabric, restart on failure | 28.1 | 93% | 57% | 80% | 5.5 h | 1.30 / 4 | 88M | 0.77M | 40 |
-| **Fabric (all of it)** | 28.1 | 93% | 57% | 80% | 5.5 h | 1.30 / 4 | 90M | 0.07M | 40 |
+| Synchronous RL | 6.5 | 13% | 12% | 37% | 0 of 3 seeds | 0.00 / 0 | 38M | 0.09M | 8,432 |
+| Async, drain to update | 17.2 | 40% | 33% | 66% | 0 of 3 seeds | 1.44 / 7 | 64M | 0.43M | 23,192 |
+| Fabric, drain to update | 17.7 | 42% | 33% | 68% | 0 of 3 seeds | 1.41 / 4 | 49M | 0.12M | 40 |
+| Fabric, no staleness bound | 28.8 | 93% | 56% | 80% | 6.0 h | 1.40 / 11 | 78M | 0.08M | 40 |
+| Fabric, least-loaded routing | 27.5 | 94% | 53% | 80% | 6.0 h | 1.23 / 4 | 156M | 0.08M | 40 |
+| Fabric, restart on failure | 28.0 | 93% | 54% | 81% | 6.0 h | 1.24 / 4 | 73M | 0.84M | 40 |
+| **Fabric (all of it)** | 28.1 | 93% | 55% | 81% | 6.0 h | 1.25 / 4 | 77M | 0.08M | 40 |
 
 ![Training steps per hour](docs/charts/steps.svg)
 
@@ -54,15 +54,15 @@ The dashboard (`npm run dev`) shows the same study, with hover readouts and an e
 
 What the numbers say:
 
-- **The fabric trains 4.4 times faster than synchronous RL** (28.1 against 6.4 steps an hour). Synchronous RL keeps decode slots busy 14% of the time, because every batch waits for its longest episode; the fabric keeps them busy 93%. It reaches a 72% held-out pass rate in 5.5 hours and ends at 80%, against 32% for synchronous RL.
-- **In-flight updates are the biggest single lever.** The same fabric that drains replicas before loading new weights keeps slots busy only 43% of the time, because one long episode holds a whole replica. A plain async system with draining gets 17.0 steps an hour and ends at 61%; the fabric gets 1.65 times its steps.
-- **Prefix-affinity routing computes 47% of the prefill tokens** of least-loaded routing (90M against 192M), and costs no steps.
-- **Resume loses 9% of the tokens that restarting loses** when replicas fail. At one failure an hour, though, even restarting wastes only 0.38% of generated tokens (see Limits).
-- **Warm sandboxes:** 40 cold starts against 8,309 for synchronous RL (4.5933 sandbox-hours of start-up against 18.4633).
-- **Staleness stays bounded:** no trained sample lags by more than 4 versions; without the bound, the maximum is 9. The bound has a price, and the occupancy chart shows it: while the trainer restarts after a failure, the fabric stops starting episodes rather than generate data it could not train on in time.
-- **Checkpoints:** asynchronous snapshots every 5 steps cost 4.4667 minutes and lost 4.6667 steps to trainer failures; blocking checkpoints every 25 steps cost synchronous RL 2.5 minutes and lost 16.3333 steps.
+- **The fabric trains 4.3 times faster than synchronous RL** (28.1 against 6.5 steps an hour). Synchronous RL keeps decode slots busy 13% of the time, because every batch waits for its longest episode; the fabric keeps them busy 93%. It reaches a 72% held-out pass rate in 6.0 hours and ends at 81%, against 37% for synchronous RL.
+- **In-flight updates are the biggest single lever.** The same fabric that drains replicas before loading new weights keeps slots busy only 42% of the time, because one long episode holds a whole replica. A plain async system with draining gets 17.2 steps an hour and ends at 66%; the fabric gets 1.63 times its steps.
+- **Prefix-affinity routing computes 49% of the prefill tokens** of least-loaded routing (77M against 156M), and costs no steps.
+- **Resume loses 10% of the tokens that restarting loses** when replicas fail. At one failure an hour, though, even restarting wastes only 0.41% of generated tokens (see Limits).
+- **Warm sandboxes:** 40 cold starts against 8,432 for synchronous RL (4.9 sandbox-hours of start-up against 18.7).
+- **Staleness stays bounded:** no trained sample lags by more than 4 versions; without the bound, the maximum is 11. The bound has a price, and the occupancy chart shows it: while the trainer restarts after a failure, the fabric stops starting episodes rather than generate data it could not train on in time.
+- **Checkpoints:** asynchronous snapshots every 5 steps cost the fabric 4.5 trainer-minutes per run and lost 1.3 steps on average to trainer failures. Blocking checkpoints every 25 steps cost synchronous RL 2.5 minutes over its far fewer steps and lost 2.0.
 
-A typical episode from the dashboard's browser: a chronology task that took 10 turns and 68 seconds, generated by policy versions 4, 5. It is one trajectory, trained with per-turn importance weights.
+A typical episode from the dashboard's browser: a cap_review task that took 13 turns and 70 seconds, generated by policy versions 0, 1. It is one trajectory, trained with per-turn importance weights.
 
 ## Pre-registered claims: 10 of 10 held
 
@@ -86,9 +86,9 @@ Findings from the claims:
 ## Limits
 
 - **The cluster and the learning are simulated; the environments are not.** Inference timing (continuous batching, prefill competing with decode, KV prefix caching), tool latency, failures and the effect of a step on the policy's skill are stated models in `configs/` and `fabric/sim`. The episodes are real: a scripted agent works the real environments through the real tools, so horizons, context lengths and rewards come from the tasks. The systems results (steps, utilisation, prefill, waste, lag) are what this study supports. The learning curves only illustrate them, because the skill model is mine.
-- **The staleness bound rarely binds here.** The trainer keeps up with generation, so removing the bound changes the final pass rate very little (81% against 80%). The bound matters in backlogs, such as after a trainer restart; this cluster rarely has them.
+- **The staleness bound rarely binds here.** The trainer keeps up with generation, so removing the bound changes the final pass rate very little (80% against 81%). The bound matters in backlogs, such as after a trainer restart; this cluster rarely has them.
 - **Failures cost little at this rate.** One replica failure an hour wastes under 1% of tokens even with restarts. Resume matters more for longer episodes, larger replicas and spot capacity.
-- **The trainer is idle 57% of the time.** The fabric is bound by inference, and the GPU split between trainer and replicas is not tuned; an autoscaler that moves GPUs between them is the next lever.
+- **The trainer is idle 55% of the time.** The fabric is bound by inference, and the GPU split between trainer and replicas is not tuned; an autoscaler that moves GPUs between them is the next lever.
 - **The synchronous baseline does not truncate horizons and does not colocate training with inference.** Both would narrow its gap.
 - **The GRPO trainer is real but tiny.** It is a linear policy on CPU that shows the loop, the objective and resume; it is not the model in the simulation.
 

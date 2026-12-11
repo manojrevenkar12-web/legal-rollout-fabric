@@ -127,10 +127,10 @@ def render(root: pathlib.Path) -> None:
         "t_f": f["hours_to_target"], "target": _pct(r.get("target", 0.72)),
         "pre_ratio": _pct(X["prefill_ratio_vs_no_prefix"]), "pre_f": f"{f['prefill_tokens_m']:.0f}M", "pre_n": f"{D['fabric_no_prefix']['prefill_tokens_m']:.0f}M",
         "waste_ratio": _pct(X["failure_waste_ratio_vs_restart"]), "waste_share": f"{100 * X['failure_waste_share_restart']:.2f}%",
-        "cold_f": int(f["cold_starts"]), "cold_s": f"{int(s['cold_starts']):,}", "sbx_s": s["sandbox_hours"], "sbx_f": f["sandbox_hours"],
+        "cold_f": int(f["cold_starts"]), "cold_s": f"{int(s['cold_starts']):,}", "sbx_s": f"{s['sandbox_hours']:.1f}", "sbx_f": f"{f['sandbox_hours']:.1f}",
         "lag_f": f["max_lag"], "lag_nb": D["fabric_no_bound"]["max_lag"], "pass_nb": _pct(D["fabric_no_bound"]["final_pass"]),
-        "tr_f": _pct(f["trainer_utilisation"]), "ckpt_s": s["checkpoint_minutes"], "ckpt_f": f["checkpoint_minutes"],
-        "lost_s": s["steps_lost"], "lost_f": f["steps_lost"], "seconds": round(r["seconds"] / 60),
+        "tr_f": _pct(f["trainer_utilisation"]), "ckpt_s": f"{s['checkpoint_minutes']:.1f}", "ckpt_f": f"{f['checkpoint_minutes']:.1f}",
+        "lost_s": f"{s['steps_lost']:.1f}", "lost_f": f"{f['steps_lost']:.1f}", "seconds": round(r["seconds"] / 60),
         "ex_kind": ex["kind"] if ex else "", "ex_turns": ex["turns"] if ex else 0, "ex_versions": ", ".join(map(str, ex["versions"])) if ex else "",
         "ex_seconds": ex["seconds"] if ex else 0,
     }
