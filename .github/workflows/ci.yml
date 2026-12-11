@@ -1,0 +1,39 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest -q
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Dev study reproduces exactly
+        run: |
+          cp results/dev.json /tmp/committed-dev.json
+          python -m fabric.cli dev
+          python -m fabric.cli reproduce /tmp/committed-dev.json
+          git checkout results/dev.json
+      - name: Generated files are up to date
+        run: |
+          python -m fabric.cli readme
+          python -m fabric.cli export
+          git diff --exit-code -- README.md docs/charts public/data
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+      - run: npx next build

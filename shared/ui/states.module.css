@@ -1,0 +1,12 @@
+.loading { display: grid; gap: var(--sp-3); padding: var(--sp-5) 0; }
+.bar { display: block; height: 14px; border-radius: var(--r-sm); background: linear-gradient(90deg, var(--c-line), var(--c-panel), var(--c-line));
+  background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+.error, .empty { padding: var(--sp-5); border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-panel); max-width: var(--measure); }
+.error { border-left: 3px solid var(--c-fail); }
+.title { margin: 0; font-weight: 600; }
+.detail { margin: var(--sp-2) 0 0; color: var(--c-inkSoft); }
+.button { margin-top: var(--sp-4); font: inherit; font-weight: 600; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-sm);
+  border: 1px solid var(--c-ink); background: var(--c-ink); color: var(--c-panel); cursor: pointer; }
+.button:hover { background: var(--c-fabric); border-color: var(--c-fabric); }

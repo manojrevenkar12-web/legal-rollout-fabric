@@ -1,0 +1,30 @@
+# The simulated cluster. Times in seconds, rates in tokens per second.
+budget_s: 28800                 # 8 hours of wall clock for every design
+inference:
+  replicas: 8
+  gpus_per_replica: 4
+  slots: 16                     # sequences decoded at once per replica (continuous batching)
+  decode_tok_s: 100             # one sequence alone
+  batch_slowdown: 0.04          # per-sequence speed = decode / (1 + slowdown * sequences in flight)
+  prefill_tok_s: 12000
+  prefix_cache_tokens: 400000   # KV prefix cache per replica
+  weight_sync_s: 30             # full broadcast with generation stopped
+  inflight_pause_s: 4           # in-flight update: weights pushed while sequences keep their KV
+trainer:
+  gpus: 32
+  step_base_s: 25
+  train_tok_s: 60000
+  checkpoint: {blocking: {every: 25, cost_s: 90}, async: {every: 5, cost_s: 6}}
+  restart_s: 480
+sandbox: {cold_start_s: 8, warm_start_s: 0.4, warm_rooms: 48}
+tools:
+  latency_s: {list_documents: 0.3, search: 0.5, open: 0.25, calc: 0.9, submit: 0.2}
+  failure_rate: 0.01
+  timeout_s: 12
+failures:
+  replica_mtbf_s: 21600         # per replica: 8 replicas fail about once an hour between them
+  replica_recover_s: 600
+  trainer_mtbf_s: 43200
+batch: {prompts: 32, samples: 4}   # GRPO groups per step, samples per prompt
+admission: {overcommit: 1.15}      # episodes in flight per decode slot (they spend time in tools)
+reproduction: {rel: 0.0, abs: 0.000001}   # the simulation is deterministic: a rerun must match exactly

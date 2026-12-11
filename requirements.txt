@@ -1,0 +1,7 @@
+pyyaml>=6
+fastapi>=0.110
+httpx>=0.27
+uvicorn>=0.29
+pytest>=8
+# optional: the GRPO trainer and its tests
+# torch  (pip install torch --index-url https://download.pytorch.org/whl/cpu)

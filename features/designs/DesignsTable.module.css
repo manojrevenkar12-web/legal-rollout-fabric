@@ -1,0 +1,6 @@
+.wrap { overflow-x: auto; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--r-md); margin-top: var(--sp-5); }
+.wrap table { min-width: 900px; }
+.name { display: block; font-weight: 600; }
+.note { display: block; font-size: var(--s-xs); color: var(--c-inkSoft); max-width: 40ch; margin-top: 2px; }
+.lead td { background: var(--c-fabricWash); }
+.lead .name { color: var(--c-fabric); }

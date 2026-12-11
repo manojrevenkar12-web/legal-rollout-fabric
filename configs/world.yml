@@ -1,0 +1,17 @@
+# The simulated world: tasks, policy and learning dynamics. Systems numbers live in cluster.yml.
+seeds: {dev: [11, 12, 13], heldout: [73, 74, 75]}   # each design runs on every seed of the split; results are means
+tasks:
+  mix: {coc_consent: 0.35, notice_deadline: 0.25, cap_review: 0.2, chronology: 0.2}
+  docs: [6, 40, 2.0]            # data-room size: min, max, tail exponent (bigger = more small rooms)
+  system_prompt_tokens: 1200
+  room_tokens_per_doc: 700      # the data-room manifest in the prompt: shared by every task on that room
+eval: {tasks: 96, every_s: 1800, target_pass: 0.72}
+learning:
+  skill_start: -1.6
+  skill_max: 3.2
+  lr: 0.045                     # skill gained per step at full signal and fresh data
+  signal_norm: 0.35             # reward std in a group that counts as full signal
+  stale_penalty: 0.08           # usefulness lost per version of lag (after importance-weight correction)
+  unstable_lag: 5               # mean lag above which a step can make the policy worse
+  unstable_slope: 0.08
+  unstable_drop: 0.15

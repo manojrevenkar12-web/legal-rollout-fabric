@@ -1,0 +1,175 @@
+{
+ "split": "dev",
+ "held": 10,
+ "total": 10,
+ "claims": [
+  {
+   "id": "fabric_trains_far_faster_than_sync",
+   "text": "On the same GPUs and budget, the fabric completes at least 3 times as many training steps as synchronous RL, and its final eval pass rate is at least 30 points higher.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.steps_ratio_vs_sync",
+     "op": ">=",
+     "lhs": 4.383,
+     "rhs": 3.0,
+     "ok": true
+    },
+    {
+     "path": "derived.pass_gain_vs_sync",
+     "op": ">=",
+     "lhs": 0.4792,
+     "rhs": 0.3,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "only_the_fabric_reaches_target",
+   "text": "The fabric reaches the target eval pass rate within 8 hours on every seed; synchronous RL reaches it on none.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "designs.fabric.target_reached",
+     "op": "==",
+     "lhs": 3.0,
+     "rhs": 3.0,
+     "ok": true
+    },
+    {
+     "path": "designs.sync.target_reached",
+     "op": "==",
+     "lhs": 0.0,
+     "rhs": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "inflight_updates_remove_drain_bubbles",
+   "text": "Updating weights in flight (partial rollouts) instead of draining replicas raises decode-slot utilisation by at least 30 points and gives at least 1.4 times the steps of a plain async system.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.util_gain_vs_no_partial",
+     "op": ">=",
+     "lhs": 0.4989,
+     "rhs": 0.3,
+     "ok": true
+    },
+    {
+     "path": "derived.steps_ratio_vs_drain",
+     "op": ">=",
+     "lhs": 1.65,
+     "rhs": 1.4,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "prefix_routing_halves_prefill",
+   "text": "Prefix-affinity routing computes at most 60% of the prefill tokens of least-loaded routing, without costing training steps (at least 98% as many).",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.prefill_ratio_vs_no_prefix",
+     "op": "<=",
+     "lhs": 0.4684,
+     "rhs": 0.6,
+     "ok": true
+    },
+    {
+     "path": "derived.steps_ratio_vs_no_prefix",
+     "op": ">=",
+     "lhs": 1.0369,
+     "rhs": 0.98,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "resume_saves_failed_work",
+   "text": "Resuming episodes from per-turn checkpoints loses at most 25% of the generated tokens that restarting them loses when replicas fail.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.failure_waste_ratio_vs_restart",
+     "op": "<=",
+     "lhs": 0.0939,
+     "rhs": 0.25,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "warm_sandboxes_remove_cold_starts",
+   "text": "With data-room-affine warm sandboxes, at most 1% of episodes pay a cold sandbox start.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.cold_start_share",
+     "op": "<=",
+     "lhs": 0.001,
+     "rhs": 0.01,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "staleness_stays_bounded",
+   "text": "No trained sample in the fabric lags the trainer by more than 4 policy versions.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "designs.fabric.max_lag",
+     "op": "<=",
+     "lhs": 4.0,
+     "rhs": 4.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "limit_bound_rarely_binds",
+   "text": "Limit: while the trainer keeps up, the staleness bound changes the final eval pass rate by at most 3 points; it matters in backlogs, which this cluster rarely has.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.pass_diff_vs_no_bound",
+     "op": "<=",
+     "lhs": 0.0035,
+     "rhs": 0.03,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "limit_failures_cost_little",
+   "text": "Limit: at one replica failure an hour, even restarting episodes from scratch wastes under 1% of generated tokens.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "derived.failure_waste_share_restart",
+     "op": "<",
+     "lhs": 0.0038,
+     "rhs": 0.01,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "limit_trainer_idles",
+   "text": "Limit: the fabric is bound by inference; its trainer is busy at most 70% of the time, because the GPU split between trainer and replicas is not tuned.",
+   "holds": true,
+   "checks": [
+    {
+     "path": "designs.fabric.trainer_utilisation",
+     "op": "<=",
+     "lhs": 0.5696,
+     "rhs": 0.7,
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

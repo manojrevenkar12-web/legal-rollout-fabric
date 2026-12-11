@@ -1,0 +1,9 @@
+.list { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: var(--sp-3); }
+.list li { padding: var(--sp-3) var(--sp-4); background: var(--c-panel); border: 1px solid var(--c-line); border-left-width: 3px; border-radius: var(--r-sm); }
+.held { border-left-color: var(--c-fabric) !important; }
+.failed { border-left-color: var(--c-fail) !important; }
+.verdict { font-size: var(--s-xs); font-weight: 600; }
+.held .verdict { color: var(--c-fabric); }
+.failed .verdict { color: var(--c-fail); }
+.text { margin: 2px 0 0; }
+.checks { margin: var(--sp-1) 0 0; font-size: var(--s-xs); color: var(--c-inkSoft); font-family: var(--f-mono); }

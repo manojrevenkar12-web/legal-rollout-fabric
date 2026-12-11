@@ -1,0 +1,10 @@
+# Every design gets the same cluster, budget, tasks, failures and luck. Only the rollout system differs.
+lead: fabric
+designs:
+  sync:            {mode: sync,  update: broadcast, staleness_bound: null, routing: least_loaded, resume: false, warm_sandboxes: false, checkpoint: blocking}
+  async_drain:     {mode: async, update: drain,     staleness_bound: null, routing: least_loaded, resume: false, warm_sandboxes: false, checkpoint: blocking}
+  fabric:          {mode: async, update: inflight,  staleness_bound: 2,    routing: prefix,       resume: true,  warm_sandboxes: true,  checkpoint: async}
+  fabric_no_partial:  {mode: async, update: drain,    staleness_bound: 2,    routing: prefix,       resume: true,  warm_sandboxes: true,  checkpoint: async}
+  fabric_no_bound:    {mode: async, update: inflight, staleness_bound: null, routing: prefix,       resume: true,  warm_sandboxes: true,  checkpoint: async}
+  fabric_no_prefix:   {mode: async, update: inflight, staleness_bound: 2,    routing: least_loaded, resume: true,  warm_sandboxes: true,  checkpoint: async}
+  fabric_no_resume:   {mode: async, update: inflight, staleness_bound: 2,    routing: prefix,       resume: false, warm_sandboxes: true,  checkpoint: async}
